@@ -40,9 +40,11 @@
     if (/^'.'$/.test(x)) return x;
     if (SPECIAL[x]) return x === "now" ? "" : SPECIAL[x].cpp;
     if (VALUE[x] || KIND[x] || ROOT[x]) return null;
-    if (/^[A-Za-z_0-9.+\-*\/%]+$/.test(x) && !/^[0-9]+[A-Za-z_]/.test(x)) return x;
+    if (/^[A-Za-z_0-9.+\-*\/%]+$/.test(x) && !/^[0-9]+[A-Za-z_]/.test(x)) return spaced(x);
     return null;
   }
+  /* The compiler writes a space each side of + - * / % (a+b becomes a + b). */
+  function spaced(x) { return String(x).replace(/([A-Za-z_0-9.])([+\-*\/%])(?=[A-Za-z_0-9.])/g, "$1 $2 "); }
   var LISTISH = /^(vec|lst|dqu|stk|que|hep|set|bag|opt|own|shr|atm|fut|gnr|chn)$/;
   function kind(k) {
     var parts = String(k).split("@");
@@ -73,10 +75,19 @@
   var OPS = { add: "+=", asb: "-=", aml: "*=", adv: "/=", amd: "%=", and: "&=", aor: "|=", axr: "^=", asl: "<<=", asr: ">>=" };
   /* Common shapes are written out with the line's own words (exact:
      true). Anything else shows the Chart's general C++ pattern. */
+  /* Lines checked with Vewu's own compiler (vewu29/englishpp, revision
+     in T.cppRev) carry the exact C++ it writes, in T.cppReal; those are
+     shown as they are. Any other line falls back to the shapes below. */
+  var REAL = T.cppReal || {};
   function cppOf(line) {
+    var key = String(line).trim();
+    if (Object.prototype.hasOwnProperty.call(REAL, key)) return { cpp: REAL[key], exact: true };
     var w = words(line), a = w[0], r = w[1], b = w[2], vb = val(b), R = ROOT[r], exact = null;
     var name = /^[A-Za-z_]\w*$/.test(a || "");
-    if (r === "is" && vb != null && name) exact = litKind(b) === "auto" ? a + " = " + vb + ";   (C++ gives it its kind the first time)" : litKind(b) + " " + a + " = " + vb + ";   then  " + a + " = " + vb + ";";
+    if (r === "is" && vb != null && name) {
+      if (litKind(b) === "auto") return { cpp: a + " = " + vb + ";   (the first time, the compiler also writes the kind in front, like int " + a + " = " + vb + ";)", exact: false };
+      exact = litKind(b) + " " + a + " = " + vb + ";   then  " + a + " = " + vb + ";";
+    }
     else if (R && name && vb != null) {
       var pair = CMP[r.slice(1)], fam = r.charAt(0);
       if (OPS[r]) exact = a + " " + OPS[r] + " " + vb + ";";
@@ -86,7 +97,7 @@
       else if (pair && fam === "u") exact = "} while (!(" + a + " " + pair + " " + vb + "));";
       else if (r === "flt" || r === "fle") exact = "for (int " + a + " = 0; " + a + " " + CMP[r.slice(1)] + " " + vb + "; ++" + a + ") {";
       else if (r === "fea") exact = "for (auto& " + a + " : " + vb + ") {";
-      else if ((r === "prn" || r === "put") && (a === "out" || a === "err")) exact = (a === "out" ? "std::cout" : "std::cerr") + " << " + vb + (r === "prn" ? " << std::endl;" : ";");
+      else if ((r === "prn" || r === "put") && (a === "out" || a === "err")) exact = (a === "out" ? "std::cout" : "std::cerr") + " << " + vb + (r === "prn" ? " << std::endl;" : " << std::flush;");
       else if (r === "ert") exact = vb === "" ? "return;" : "return " + vb + ";";
       else if (r === "mkn") exact = "const " + litKind(b) + " " + a + " = " + vb + ";";
     }
@@ -95,13 +106,13 @@
       if (r === "dfn" && kb) exact = kb + " " + a + "(...) {";
       else if (r === "dpm" && kb) exact = kb + " " + a + "   (one of the function's parameters)";
       else if (r === "dfd" && kb) exact = kb + " " + a + "{};";
-      else if (r === "mak" && kb) exact = kb + " " + a + ";";
+      else if (r === "mak" && kb) exact = kb + " " + a + "{};";
       else if (r === "oth" && a === "now") exact = "} else {";
       else if (r === "ebk" && a === "now" && b === "now") exact = "break;";
       else if (r === "dcl" && /^[A-Z]\w*$/.test(b || "")) exact = "class " + a + " : public " + b + " {";
     }
     if (exact) return { cpp: exact, exact: true };
-    if ((r === "prn" || r === "put") && (a === "out" || a === "err")) return { cpp: (a === "out" ? "std::cout" : "std::cerr") + " << …" + (r === "prn" ? " << std::endl;" : ";") + "   (… is " + b + " in C++)", exact: false };
+    if ((r === "prn" || r === "put") && (a === "out" || a === "err")) return { cpp: (a === "out" ? "std::cout" : "std::cerr") + " << …" + (r === "prn" ? " << std::endl;" : " << std::flush;") + "   (… is " + b + " in C++)", exact: false };
     if (r === "is") return { cpp: "int x = 6;   then  x = 6;", exact: false };
     return R ? { cpp: R.cpp, exact: false } : null;
   }
