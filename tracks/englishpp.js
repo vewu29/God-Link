@@ -3864,7 +3864,7 @@ var chapters = [
  },
  {
   "line": "out prn \"{w} @{v}\"",
-  "why": "@ inside a text fills in the value of a name you already made. C++ splits it: std::cout << \"Fly \" << rings << std::endl; when the line is out prn \"Fly @rings\"."
+  "why": "@ inside a text fills in the value of a name you already made. For example, out prn \"Fly @rings\" becomes std::cout << \"Fly \" << rings << std::endl;"
  },
  {
   "line": "out prn {v}&{u}",
@@ -3872,11 +3872,11 @@ var chapters = [
  },
  {
   "line": "{v} is {n}",
-  "why": "is makes a new name and gives it a whole number. C++: int x = 33;"
+  "why": "is makes a new name and gives it a whole number. For example, magic is 33 becomes int magic = 33;"
  },
  {
   "line": "{v} is {dec}",
-  "why": "A number with a point in it is a decimal. C++: double x = 12.6;"
+  "why": "A number with a point in it is a decimal. For example, size is 12.6 becomes double size = 12.6;"
  },
  {
   "line": "{sv} is \"{w}\"",
@@ -3908,7 +3908,7 @@ var chapters = [
  },
  {
   "line": "{v} mkn {n}",
-  "why": "mkn makes a constant: any line that tries to change it will not build. C++: const int x = 5;"
+  "why": "mkn makes a constant: any line that tries to change it will not build. For example, power mkn 24 becomes const int power = 24;"
  },
  {
   "line": "{v} add {n}",
@@ -3932,15 +3932,15 @@ var chapters = [
  },
  {
   "line": "{v} is {u}+{n}",
-  "why": "The math is one word with no spaces; the C++ puts the spaces in. C++: int x = y + 40;"
+  "why": "The math is one word with no spaces; the C++ puts the spaces in. For example, gems is coins+40 becomes int gems = coins + 40;"
  },
  {
   "line": "{v} is {u}*{d}",
-  "why": "* multiplies. In a longer sum, * and / are done before + and -. C++: int x = y * 9;"
+  "why": "* multiplies. In a longer sum, * and / are done before + and -. For example, gold is level*9 becomes int gold = level * 9;"
  },
  {
   "line": "{v} is {u}%{d}",
-  "why": "% gives the remainder after dividing, as a value. C++: int x = y % 9;"
+  "why": "% gives the remainder after dividing, as a value. For example, energy is keys%9 becomes int energy = keys % 9;"
  },
  {
   "line": "{v} is nsq&{n}",
@@ -3980,7 +3980,7 @@ var chapters = [
  },
  {
   "line": "both is {v}>0&&{u}>0",
-  "why": "&& gives yes only when both sides are yes. C++: bool both = x > 0 && y > 0;"
+  "why": "&& gives yes only when both sides are yes. For example, both is keys>0&&luck>0 becomes bool both = keys > 0 && luck > 0;"
  },
  {
   "line": "ok is {v}!={n}",
@@ -4020,7 +4020,7 @@ var chapters = [
  },
  {
   "line": "now bcs {n}&{n2}",
-  "why": "& lets one case match two values. C++: case 5: case 9: {"
+  "why": "& lets one case match two values. For example, now bcs 58&76 becomes case 58: case 76: {"
  },
  {
   "line": "now bdf now",
@@ -4072,7 +4072,7 @@ var chapters = [
  },
  {
   "line": "{arr} is {n}&{n2}&{n3}",
-  "why": "& between values makes a list. C++: std::vector<int> list = {1, 2, 3};"
+  "why": "& between values makes a list. For example, team is 49&42&59 becomes std::vector<int> team = {49, 42, 59};"
  },
  {
   "line": "{arr} add {n}",
