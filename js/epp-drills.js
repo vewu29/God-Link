@@ -131,9 +131,42 @@
     if (k >= 0) { cpp = t.slice(k + 11).trim(); t = t.slice(0, k); }
     return { what: t.trim(), cpp: cpp, slip: slip };
   }
+  /* A full drill lesson: goal, the line, a tiny program with the line
+     lit, what you see, how it works, a common mistake, a try-it with its
+     answer, and what you learned. Every program, mistake and answer was
+     built and run with eppbuild; "see" is what it really printed. */
+  function lessonBox() {
+    var p = $("drillExplain"), box = $("eppDrillLesson");
+    if (!box && p) { box = el("div", "epp-drill-lesson"); box.id = "eppDrillLesson"; p.parentNode.insertBefore(box, p.nextSibling); }
+    return box;
+  }
+  function seeBox(label, s) { return '<div class="epp-pair epp-see"><span>' + label + "</span><code>" + esc(s || "(nothing)").replace(/\n/g, "<br>") + "</code></div>"; }
+  function renderLesson(b) {
+    var p = $("drillExplain"), box = lessonBox();
+    p.innerHTML = '<span class="epp-ex-row"><b>Goal</b>' + esc(b.goal) + "</span>" +
+      '<span class="epp-ex-row"><b>Type this</b><code>' + esc(b.line) + "</code></span>";
+    var lines = b.prog.split("\n"), h = "";
+    h += '<div class="epp-kicker">Tiny program</div><pre class="epp-dcode epp-fx-prog"><code>' + lines.map(function (l, k) {
+      return '<span class="epp-fx-ln' + (l.trim() === b.line ? " epp-st-new" : "") + '"><i>' + (k + 1) + "</i>" + esc(l || " ") + "</span>";
+    }).join("\n") + "</code></pre>";
+    if (b.inp) h += seeBox("You type", b.inp);
+    h += seeBox("You see", b.see);
+    h += '<p class="epp-ex-row"><b>How it works</b>' + esc(b.learned) + "</p>";
+    h += '<div class="epp-dm-mistake"><div class="epp-kicker">A common mistake</div>' + code(b.slip.bad, "bad") +
+      (b.slip.says ? '<div class="epp-says-box"><span>The Studio says</span>' + esc(b.slip.says) + "</div>" : "") +
+      '<p class="epp-st-why">' + esc(b.slip.why) + '</p><div class="epp-fix"><b>Fix:</b> <code>' + esc(b.line) + "</code></div></div>";
+    h += '<div class="epp-st-try"><div class="epp-kicker">Try it</div><p>' + esc(b.ask) + "</p><details><summary>Show the answer</summary>" + code(b.answer) + seeBox("You see", b.answerSee) + "</details></div>";
+    var r = words(b.line)[1], R = r === "is" ? { says: "make, then change" } : ROOT[r];
+    h += '<table class="epp-learned"><caption>What you learned</caption><tr><th>The root</th><td><code>' + esc(r) + "</code>" + (R ? " · " + esc(R.says) : "") + "</td></tr>" +
+      "<tr><th>The line</th><td><code>" + esc(b.line) + "</code></td></tr>" +
+      (b.cpp ? "<tr><th>In C++</th><td><code>" + esc(b.cpp) + "</code></td></tr>" : "") + "</table>";
+    box.innerHTML = h; box.hidden = false;
+  }
   function renderExplain(i) {
     var p = $("drillExplain"), b = T.blocks[i];
     if (!p || !b) return;
+    if (b.goal && b.prog) { renderLesson(b); return; }
+    var lb = $("eppDrillLesson"); if (lb) { lb.hidden = true; lb.innerHTML = ""; }
     var x = explainParts(b.explain);
     if (!x.what) return;
     var h = '<span class="epp-ex-row"><b>Goal</b>' + esc(x.what) + "</span>" +

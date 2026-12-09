@@ -1,10 +1,10 @@
 // The English++ drills against the rules of the language and against
-// what Vewu chose on Nov 20: one drill per distinct line, never padding.
-// Every drill line is three words with a Chart root (or the call shape
-// `now name value` / `thing method value`), no Classic, no special word
-// used as a name; the 303 curated lines are all still here, unchanged and
-// in order (progress is keyed by the line); every added drill teaches a
-// Chart word no earlier drill had; every drill's chapter has a lesson and
+// what Vewu chose: one drill per distinct line, never padding. On Dec 8
+// Vewu chose to replace every drill with full AAA drills, round by round,
+// so the old lock on the 303 curated lines is gone. Every drill line is
+// three words with a Chart root (or the call shape `now name value` /
+// `thing method value`), no Classic, no special word used as a name; every
+// AAA drill is a whole lesson; every drill's chapter has a lesson and
 // a Mastery Path stage; every "common slip" and every Fix the Line
 // exercise is a real mistake from the lessons (or roots.cpp's own text).
 "use strict";
@@ -20,7 +20,6 @@ function loadTrack() {
   return T;
 }
 const T = loadTrack();
-const OLD = JSON.parse(fs.readFileSync(path.join(__dirname, "content", "englishpp-drills-303.json"), "utf8"));
 const ROOTS = new Set(T.chart.roots.map((r) => r.root).concat(["is"]));
 const VALUES = new Set(T.chart.values.map((v) => v.word));
 const KINDS = new Set(T.chart.kinds.map((k) => k.kind));
@@ -54,32 +53,24 @@ test("no special word is used as a name (the Studio refuses: '... is a word the 
   }
 });
 
-test("the 303 curated lines are all still here, unchanged and in the same order", () => {
-  assert.strictEqual(OLD.length, 303);
+test("no drill line appears twice", () => {
   const lines = T.blocks.map((b) => b.line);
-  let at = -1;
-  for (const l of OLD) {
-    const k = lines.indexOf(l, at + 1);
-    assert.ok(k > at, `curated line missing or moved: ${l}`);
-    at = k;
-  }
   assert.strictEqual(new Set(lines).size, lines.length, "a drill line appears twice");
 });
 
-test("every added drill teaches a Chart word no other drill line has", () => {
-  const old = new Set(OLD);
-  const added = T.blocks.filter((b) => !old.has(b.line));
-  assert.strictEqual(added.length, T.blocks.length - 303);
-  const count = new Map();
-  for (const b of T.blocks) for (const t of new Set(wordsIn(b.line).concat([split3(b.line)[1]]))) if (CHART_WORDS.has(t)) count.set(t, (count.get(t) || 0) + 1);
-  const covered = new Set();
-  for (const b of OLD) for (const t of wordsIn(b).concat([split3(b)[1]])) covered.add(t);
-  for (const b of added) {
-    const fresh = wordsIn(b.line).filter((t) => CHART_WORDS.has(t) && !covered.has(t));
-    assert.ok(fresh.length > 0, `${b.line}: adds no new Chart word (a near-duplicate)`);
-    for (const t of fresh) covered.add(t);
+test("every AAA drill is a whole lesson: goal, tiny program with its line, what you see, a mistake, a try-it", () => {
+  const aaa = T.blocks.filter((b) => b.goal);
+  assert.ok(aaa.length >= 80, `only ${aaa.length} AAA drills`);
+  for (const b of aaa) {
+    for (const k of ["goal", "prog", "see", "learned", "ask", "answer", "answerSee"]) assert.ok(String(b[k] || "").trim(), `${b.line}: no ${k}`);
+    assert.ok(b.prog.split("\n").some((l) => l.trim() === b.line), `${b.line}: not in its tiny program`);
+    assert.ok(b.slip && b.slip.bad && b.slip.why, `${b.line}: no mistake`);
+    assert.notStrictEqual(b.slip.bad.trim(), b.line, `${b.line}: the mistake is the line itself`);
+    if (b.slip.says) assert.match(b.slip.says, /^Line \d+: /);
+    assert.ok(/ Block$/.test(b.name) && !/[&@"]/.test(b.name), `${b.name}: not a plain name`);
   }
-  for (const t of CHART_WORDS) assert.ok(covered.has(t), `Chart word ${t} has no drill`);
+  const names = T.blocks.map((b) => b.name);
+  assert.strictEqual(new Set(names).size, names.length, "two drills share a name");
 });
 
 test("the 19 categories all stay, First Steps stays at 2, and the registry agrees", () => {

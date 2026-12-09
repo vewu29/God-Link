@@ -72,3 +72,13 @@ html[data-mode="dark"] .epp-fx-btns .epp-fx-btn { color: var(--accent-bright); }
 .epp-st-why { margin: 6px 0; line-height: 1.5; }
 .epp-st-try { margin-top: 14px; }
 .epp-st-try details summary { cursor: pointer; font-weight: 600; }
+
+/* A full drill lesson under the explanation. */
+.epp-drill-lesson { margin-top: 12px; }
+.epp-drill-lesson .epp-kicker { margin: 12px 0 6px; }
+.epp-see code { white-space: pre-wrap; }
+.epp-learned { margin-top: 14px; border-collapse: collapse; width: 100%; }
+.epp-learned caption { text-align: left; font-weight: 700; padding-bottom: 6px; }
+.epp-learned th, .epp-learned td { text-align: left; padding: 6px 10px; border: 1px solid color-mix(in srgb, var(--ink, #000) 15%, transparent); }
+.epp-learned th { width: 7em; font-size: .85em; }
+.epp-drill-lesson pre code, .epp-steps pre code { background: transparent; color: inherit; padding: 0; border: 0; display: block; }

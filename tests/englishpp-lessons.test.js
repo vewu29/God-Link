@@ -113,8 +113,7 @@ test("the mastery path covers every chapter and names real projects", () => {
   assert.strictEqual(seen.size, nums.size, "the path skips a chapter");
 });
 
-test("the drill set is the curated 303 plus one drill per new Chart word, and the registry agrees", () => {
-  assert.strictEqual(T.blocks.length, 452);
+test("the registry's drill count agrees with the track", () => {
   const reg = fs.readFileSync(path.join(__dirname, "..", "js", "tracks.js"), "utf8");
-  assert.match(reg, /englishpp[\s\S]{0,400}blocks: 452,/);
+  assert.match(reg, new RegExp("englishpp[\\s\\S]{0,400}blocks: " + T.blocks.length + ","));
 });
