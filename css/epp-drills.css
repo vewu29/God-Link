@@ -58,3 +58,17 @@ html[data-mode="dark"] .epp-dm-word > code { color: var(--accent-bright); }
 }
 html[data-mode="dark"] .epp-fx-btns .epp-fx-btn { color: var(--accent-bright); }
 .epp-fx-btns .epp-fx-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Each drill's explanation in parts, and the Step by Step section. */
+#drillExplain .epp-ex-row, .epp-steps .epp-ex-row { display: block; margin: 0 0 8px; line-height: 1.55; }
+.epp-ex-row > b { display: inline-block; min-width: 6.5em; margin-right: 8px; font-size: .78em; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+.epp-ex-row code { font-family: var(--mono, ui-monospace, monospace); }
+.epp-ex-slip > b { color: var(--bad, #c2410c); }
+.epp-steps { margin-top: 18px; }
+.epp-st-stage { align-self: center; margin: 0 4px 0 10px; font-size: .78em; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; opacity: .75; }
+.epp-st-stage:first-child { margin-left: 0; }
+.epp-st-title { margin: 6px 0 10px; font-size: 1.15em; }
+.epp-fx-ln.epp-st-new { background: color-mix(in srgb, var(--accent) 18%, transparent); font-weight: 700; }
+.epp-st-why { margin: 6px 0; line-height: 1.5; }
+.epp-st-try { margin-top: 14px; }
+.epp-st-try details summary { cursor: pointer; font-weight: 600; }
